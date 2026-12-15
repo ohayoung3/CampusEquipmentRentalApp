@@ -1,37 +1,46 @@
 package com.example.campusequipmentrentalapp
 
+import android.content.Intent
 import android.os.Bundle
-import androidx.activity.enableEdgeToEdge
+import android.widget.Button
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.navigation.ActivityNavigator
-import com.example.campusequipmentrentalapp.databinding.ActivityMainBinding
 
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var binding : ActivityMainBinding
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-       // setContentView(R.layout.activity_main)
-        binding = ActivityMainBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+        setContentView(R.layout.activity_main)
 
-        // 코드 추가 수정 --by seoyk 2026.09.29
-        /*
-        * 1.상태바 높이 측정: 기기마다 다른 상단 상태바 높이(예: 48dp 등)를 정확히 측정합니다.
-        * 2.안전 영역(Safe Area) 확보: 앱 최상위 뷰의 top 패딩으로 상태바 높이만큼 여백을
-        * 자동으로 주어, UI 요소들을 상태바 아래의 터치 가능한 안전한 영역으로 밀어 내려줍니다.
-        * UI가 시스템 바를 침범하지 않고, 사용자의 손가락 터치가 버튼 뷰로 정확하게
-        * 입력되어 클릭 이벤트가 작동
-        * */
-        ViewCompat.setOnApplyWindowInsetsListener(binding.root) {
-            v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
-            insets
+        val btnRoomList = findViewById<Button>(R.id.btnRoomList)
+        val btnReserveForm = findViewById<Button>(R.id.btnReserveForm)
+        val tvSummary = findViewById<TextView>(R.id.tvSummary)
+
+        btnRoomList.setOnClickListener {
+            startActivity(Intent(this, RoomListActivity::class.java))
+        }
+
+        btnReserveForm.setOnClickListener {
+            startActivity(Intent(this, ReserveFormActivity::class.java))
+        }
+
+        updateSummary(tvSummary)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val tvSummary = findViewById<TextView>(R.id.tvSummary)
+        updateSummary(tvSummary)
+    }
+
+    private fun updateSummary(tvSummary: TextView) {
+        val reservations = StudyRoomStore.getReservations()
+        tvSummary.text = if (reservations.isEmpty()) {
+            "현재 등록된 스터디룸 예약이 없습니다."
+        } else {
+            "예약 현황 (${reservations.size}건)\n" + reservations.joinToString("\n") {
+                "• [${it.id}] ${it.roomName} (${it.date} ${it.timeSlot}) - ${it.applicantName} (${it.headcount}명)"
+            }
         }
     }
 }

@@ -22,6 +22,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "CampusEquipmentRentalApp"
+rootProject.name = "StudyRoomReservationApp_ohayoung"
 include(":app")
  
